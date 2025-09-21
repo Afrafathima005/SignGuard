@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎙 Speech to ASL | SignConnect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 2rem;
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #00f0ff;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px #00f0ff;
+    }
+    button {
+      background-color: #00f0ff;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+    iframe {
+      margin-top: 1rem;
+      border: none;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎙 Speak — Watch in ASL ✋</h1>
+  <p>Click and speak. Your speech will be shown in ASL with an avatar.</p>
+
+  <button onclick="startVoiceInput()">🎤 Start Voice Input</button>
+  <div id="result"></div>
+
+  <script>
+    // Simple English → ASL Gloss Converter
+    function toASLGloss(text) {
+      let gloss = text.toUpperCase();
+      gloss = gloss.replace(/\bIS\b/g, "").replace(/\bARE\b/g, "").replace(/\bAM\b/g, "");
+      gloss = gloss.replace(/[.?!]/g, "");
+      return gloss.trim();
+    }
+
+    function startVoiceInput() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        const gloss = toASLGloss(spokenText);
+        const encodedGloss = encodeURIComponent(gloss);
+
+        document.getElementById("result").innerHTML = `
+          <p><strong>🗣 You said:</strong> ${spokenText}</p>
+          <p><strong>🤟 ASL Gloss:</strong> ${gloss}</p>
+          <iframe width="400" height="400" src="https://sign.mt/demo?text=${encodedGloss}"></iframe>
+        `;
+      };
+
+      recognition.onerror = (e) => {
+        alert("Speech recognition error: " + e.error);
+      };
+    }
+  </script>
+</body>
+</html>
